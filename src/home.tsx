@@ -19,7 +19,7 @@ import {
   type Entry,
 } from "./domain";
 import { repo, type Outcome } from "./db";
-import { Empty, EntryRow, Metric, useTask } from "./ui";
+import { Empty, EntryRow, Metric, useTask, WrapText } from "./ui";
 import type { EditorMode } from "./editor";
 
 export function Home({
@@ -170,11 +170,12 @@ export function Ledger({
   return (
     <section className="card">
       <div className="filters">
-        <input
+        <WrapText
+          singleLine
           aria-label="搜尋交易名稱"
           placeholder="搜尋交易名稱"
           value={query}
-          onChange={(e) => setQuery(e.target.value)}
+          onValueChange={setQuery}
         />
         <select
           aria-label="分類篩選"

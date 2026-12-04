@@ -12,7 +12,7 @@ import {
   type Wish,
 } from "./domain";
 import { repo, type Outcome } from "./db";
-import { CategorySelect, Field, Modal, useTask } from "./ui";
+import { CategorySelect, DateField, Field, Modal, useTask, WrapText } from "./ui";
 
 export type EditorMode = {
   kind: "new" | "quick" | "refund" | "edit" | "buy";
@@ -147,11 +147,12 @@ export function Editor({
       {kind === "quick" && !rows.length ? (
         <div className="stack">
           <Field label="每行一筆，金額放在名稱前">
-            <textarea
+            <WrapText
               autoFocus
-              rows={5}
+              className="batch-input"
+              aria-label="每行一筆，金額放在名稱前"
               value={text}
-              onChange={(e) => setText(e.target.value)}
+              onValueChange={setText}
               placeholder={
                 "233 米飛兔吊飾\n花費 1,100，Pazzo衣服\n-2000 褲子退款"
               }
@@ -200,18 +201,20 @@ export function Editor({
               {kind === "quick" && <legend>交易 {i + 1}</legend>}
               {r.error && <p className="warning">{r.error}</p>}
               <Field label="名稱">
-                <input
+                <WrapText
+                  singleLine
+                  aria-label="名稱"
                   autoFocus={i === 0}
                   required
                   maxLength={120}
                   value={r.name}
-                  onChange={(e) =>
+                  onValueChange={(name) =>
                     update(i, {
-                      name: e.target.value,
+                      name,
                       ...(!r.manualCategory
                         ? {
                             categoryId: suggest(
-                              e.target.value,
+                              name,
                               data.transactions,
                               data.categories,
                               data.settings.find((s) => s.key === "rules")
@@ -223,7 +226,7 @@ export function Editor({
                   }
                 />
               </Field>
-              <div className="form-grid">
+              <div className="form-grid date-fields">
                 <Field
                   label={
                     kind === "quick" ? "金額（退款用負數）" : "金額"
@@ -236,17 +239,12 @@ export function Editor({
                     onChange={(e) => update(i, { amount: e.target.value })}
                   />
                 </Field>
-                <Field label="日期">
-                  <input
-                    required
-                    type="date"
-                    max={today()}
-                    value={r.date}
-                    onChange={(e) =>
-                      update(i, { date: e.target.value, review: false })
-                    }
-                  />
-                </Field>
+                <DateField
+                  label="日期"
+                  max={today()}
+                  value={r.date}
+                  onChange={(date) => update(i, { date, review: false })}
+                />
               </div>
               {r.review && (
                 <button
@@ -266,10 +264,11 @@ export function Editor({
                 />
               </Field>
               <Field label="備註（選填）">
-                <input
+                <WrapText
+                  aria-label="備註（選填）"
                   maxLength={1000}
                   value={r.note}
-                  onChange={(e) => update(i, { note: e.target.value })}
+                  onValueChange={(note) => update(i, { note })}
                 />
               </Field>
               {kind === "quick" && rows.length > 1 && (

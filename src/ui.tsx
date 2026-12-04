@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ComponentProps, type ReactNode } from "react";
 import {
   Utensils,
   Shirt,
@@ -76,6 +76,66 @@ export function Field({
       <span>{label}</span>
       {children}
     </label>
+  );
+}
+export function WrapText({
+  value,
+  onValueChange,
+  singleLine = false,
+  ...props
+}: Omit<ComponentProps<"textarea">, "value" | "onChange"> & {
+  value: string;
+  onValueChange: (value: string) => void;
+  singleLine?: boolean;
+}) {
+  return (
+    <span className="wrap-text">
+      <span aria-hidden="true" data-value={value + "\u200b"} />
+      <textarea
+        rows={1}
+        {...props}
+        value={value}
+        onChange={(event) => {
+          const next = event.target.value;
+          onValueChange(singleLine ? next.replace(/\n/g, " ") : next);
+        }}
+        onKeyDown={(event) => {
+          props.onKeyDown?.(event);
+          if (singleLine && event.key === "Enter" && !event.nativeEvent.isComposing) {
+            event.preventDefault();
+            event.currentTarget.form?.requestSubmit();
+          }
+        }}
+      />
+    </span>
+  );
+}
+export function DateField({
+  label,
+  value,
+  max,
+  onChange,
+}: {
+  label: string;
+  value: string;
+  max: string;
+  onChange: (date: string) => void;
+}) {
+  return (
+    <Field label={label}>
+      <span className="date-control">
+        <span aria-hidden="true">{value || "選擇日期"}</span>
+        <CalendarDays aria-hidden="true" size={17} />
+        <input
+          type="date"
+          aria-label={label}
+          required
+          max={max}
+          value={value}
+          onChange={(event) => onChange(event.target.value)}
+        />
+      </span>
+    </Field>
   );
 }
 export function CategorySelect({

@@ -114,6 +114,8 @@ textarea::placeholder {
 }
 textarea {
   resize: vertical;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 h1,
 h2,
@@ -276,15 +278,20 @@ p {
   gap: 1rem;
   margin-bottom: 1.1rem;
 }
-.overview-title {
+.illustrated-title {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto clamp(104px, 12vw, 150px);
   align-items: center;
 }
-.overview-art {
+.title-art {
   display: block;
   width: 100%;
   height: auto;
+}
+.corgi-art {
+  transform: scale(1.28);
+  transform-origin: right center;
+  pointer-events: none;
 }
 .month-picker {
   display: flex;
@@ -526,6 +533,11 @@ progress::-moz-progress-bar {
   min-width: 0;
   overflow-wrap: anywhere;
 }
+.entry-label .note,
+.wish > p,
+.status > p {
+  white-space: pre-wrap;
+}
 .entry-label small {
   display: block;
 }
@@ -626,6 +638,11 @@ progress::-moz-progress-bar {
   align-items: center;
   gap: 0.5rem;
   justify-content: space-between;
+  overflow-wrap: anywhere;
+}
+.legend li b,
+.rank li b {
+  flex-shrink: 0;
 }
 .legend li i {
   width: 0.65rem;
@@ -670,13 +687,59 @@ progress::-moz-progress-bar {
   grid-template-columns: minmax(100px, 1fr) minmax(0, 2fr);
   align-items: start;
 }
-.alert-message-field {
+.date-control {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  min-width: 0;
+  min-height: 44px;
+  overflow: hidden;
+  padding: 0.6rem 0.7rem;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: #151518;
+  color: var(--ink);
+  font-size: 1rem;
+}
+.date-control:focus-within {
+  outline: 2px solid var(--warm);
+  outline-offset: 2px;
+}
+.date-control input[type="date"] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.date-control input::-webkit-calendar-picker-indicator {
+  position: absolute;
+  inset: 0;
+  width: auto;
+  height: auto;
+  cursor: pointer;
+}
+@media (max-width: 680px) {
+  .date-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .date-fields input {
+    font-size: 1rem;
+  }
+}
+.wrap-text {
   display: grid;
   min-width: 0;
 }
 /* The hidden copy sizes the textarea, including on browsers without field-sizing. */
-.alert-message-field > span,
-.alert-message-field > textarea {
+.wrap-text > span,
+.wrap-text > textarea {
   grid-area: 1 / 1;
   width: 100%;
   min-width: 0;
@@ -688,22 +751,32 @@ progress::-moz-progress-bar {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
-.alert-message-field > span {
+.wrap-text > span {
   visibility: hidden;
   user-select: none;
 }
-.alert-message-field > textarea {
+.wrap-text > span::after {
+  content: attr(data-value);
+}
+.wrap-text > textarea {
   height: 100%;
   border-color: var(--border);
   overflow: hidden;
   resize: none;
 }
+.wrap-text > .batch-input {
+  min-height: 8rem;
+}
+@media (max-width: 680px) {
+  .wrap-text {
+    font-size: 1rem;
+  }
+}
 @media (max-width: 520px) {
   .alert-grid {
     grid-template-columns: minmax(72px, 1fr) minmax(0, 2.6fr);
   }
-  .alert-grid input,
-  .alert-message-field {
+  .alert-grid input {
     font-size: 1rem;
   }
 }
@@ -891,15 +964,15 @@ details[open] summary {
     flex-wrap: wrap;
     margin-bottom: 0.75rem;
   }
-  .overview-title {
+  .illustrated-title {
     grid-template-columns: minmax(0, 1fr) clamp(72px, 23vw, 132px);
     gap: 0.6rem 0.4rem;
   }
-  .overview-title .month-picker {
+  .illustrated-title .month-picker {
     grid-column: 1;
     justify-self: start;
   }
-  .overview-art {
+  .title-art {
     grid-area: 1 / 2 / span 2;
   }
   .page-actions {
@@ -933,7 +1006,7 @@ details[open] summary {
   .filters {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .filters input {
+  .filters > .wrap-text {
     grid-column: 1/-1;
   }
   .toast-region {

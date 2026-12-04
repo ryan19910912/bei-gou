@@ -24,6 +24,7 @@ import {
   Metric,
   Modal,
   useTask,
+  WrapText,
 } from "./ui";
 import type { EditorMode } from "./editor";
 
@@ -261,12 +262,14 @@ function WishEditor({
         }}
       >
         <Field label="商品名稱">
-          <input
+          <WrapText
+            singleLine
+            aria-label="商品名稱"
             required
             autoFocus
             maxLength={120}
             value={name}
-            onChange={(e) => setName(e.target.value)}
+            onValueChange={setName}
           />
         </Field>
         <Field label="預計價格">
@@ -286,17 +289,21 @@ function WishEditor({
           />
         </Field>
         <Field label="商品網址（選填）">
-          <input
-            type="url"
+          <WrapText
+            singleLine
+            aria-label="商品網址（選填）"
+            inputMode="url"
+            maxLength={2048}
             value={url}
-            onChange={(e) => setUrl(e.target.value)}
+            onValueChange={setUrl}
           />
         </Field>
         <Field label="備註（選填）">
-          <textarea
+          <WrapText
+            aria-label="備註（選填）"
             maxLength={1000}
             value={note}
-            onChange={(e) => setNote(e.target.value)}
+            onValueChange={setNote}
           />
         </Field>
         {task.error && (

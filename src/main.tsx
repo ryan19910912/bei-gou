@@ -39,6 +39,7 @@ const nav = [
     label: "首頁",
     title: "預算總覽",
     description: "掌握這個月的消費與可用預算。",
+    artwork: "/icons/budget-overview.png",
     icon: House,
   },
   {
@@ -46,6 +47,7 @@ const nav = [
     label: "帳本",
     title: "交易帳本",
     description: "管理支出、退款與補登交易。",
+    artwork: "/icons/app-512.png",
     icon: ReceiptText,
   },
   {
@@ -53,6 +55,7 @@ const nav = [
     label: "願望",
     title: "願望清單",
     description: "把想買的東西記下來，購買前先試算。",
+    artwork: null,
     icon: Heart,
   },
   {
@@ -60,6 +63,7 @@ const nav = [
     label: "分析",
     title: "消費分析",
     description: "看見花費分布與每月變化。",
+    artwork: "/icons/budget-overview.png",
     icon: ChartNoAxesCombined,
   },
   {
@@ -67,6 +71,7 @@ const nav = [
     label: "設定",
     title: "設定",
     description: "管理預算、分類與帳本移轉。",
+    artwork: "/icons/app-512.png",
     icon: SettingsIcon,
   },
 ] as const;
@@ -236,7 +241,7 @@ function App() {
                     : "本機儲存"}
               </div>
             </header>
-            <div className={page.id === "home" ? "page-title overview-title" : "page-title"}>
+            <div className={page.artwork ? "page-title illustrated-title" : "page-title"}>
               <div>
                 <h1>{page.title}</h1>
                 <p>{page.description}</p>
@@ -244,10 +249,10 @@ function App() {
               {page.id !== "wishlist" && (
                 <MonthPicker month={month} setMonth={setMonth} />
               )}
-              {page.id === "home" && (
+              {page.artwork && (
                 <img
-                  className="overview-art"
-                  src="/icons/budget-overview.png"
+                  className={page.id === "ledger" || page.id === "settings" ? "title-art corgi-art" : "title-art"}
+                  src={page.artwork}
                   alt=""
                   width={384}
                   height={384}

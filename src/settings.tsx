@@ -17,7 +17,7 @@ import {
   type Data,
 } from "./domain";
 import { repo, type Outcome } from "./db";
-import { CategoryIcon, CategorySelect, Field, Modal, useTask } from "./ui";
+import { CategoryIcon, CategorySelect, Field, Modal, useTask, WrapText } from "./ui";
 import { ImportPanel, Transfer } from "./transfer";
 
 type Notify = (o: Outcome, s?: string) => void;
@@ -47,22 +47,15 @@ function AlertFields({
             />
           </Field>
           <Field label={levels[i] + "提醒文案"}>
-            <span className="alert-message-field">
-              <span aria-hidden="true">{a.message + "\u200b"}</span>
-              <textarea
-                required
-                rows={1}
-                maxLength={120}
-                value={a.message}
-                onChange={(e) =>
-                  setRows(
-                    rows.map((r, x) =>
-                      x === i ? { ...r, message: e.target.value } : r,
-                    ),
-                  )
-                }
-              />
-            </span>
+            <WrapText
+              required
+              aria-label={levels[i] + "提醒文案"}
+              maxLength={120}
+              value={a.message}
+              onValueChange={(message) =>
+                setRows(rows.map((r, x) => (x === i ? { ...r, message } : r)))
+              }
+            />
           </Field>
         </div>
       ))}
@@ -355,12 +348,14 @@ function CategoryEditor({
         }}
       >
         <Field label="分類名稱">
-          <input
+          <WrapText
+            singleLine
+            aria-label="分類名稱"
             autoFocus
             required
             value={name}
             maxLength={120}
-            onChange={(e) => setName(e.target.value)}
+            onValueChange={setName}
           />
         </Field>
         <fieldset>

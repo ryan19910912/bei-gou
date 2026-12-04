@@ -17,7 +17,7 @@ import {
   type Data,
 } from "./domain";
 import { db, repo, validateData, type Outcome } from "./db";
-import { Field, Modal, useTask } from "./ui";
+import { DateField, Field, Modal, useTask } from "./ui";
 
 const envelope = z.object({
   format: z.literal("beigou"),
@@ -373,25 +373,9 @@ export function Transfer({
               </Field>
             )}
             {range === "dates" && (
-              <div className="form-grid">
-                <Field label="開始日">
-                  <input
-                    type="date"
-                    required
-                    max={today()}
-                    value={start}
-                    onChange={(e) => setStart(e.target.value)}
-                  />
-                </Field>
-                <Field label="結束日">
-                  <input
-                    type="date"
-                    required
-                    max={today()}
-                    value={end}
-                    onChange={(e) => setEnd(e.target.value)}
-                  />
-                </Field>
+              <div className="form-grid date-fields">
+                <DateField label="開始日" max={today()} value={start} onChange={setStart} />
+                <DateField label="結束日" max={today()} value={end} onChange={setEnd} />
               </div>
             )}
             {mode === "report" && (
