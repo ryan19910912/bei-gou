@@ -104,14 +104,27 @@ function App() {
   useEffect(() => {
     const touchPointer = matchMedia("(pointer: coarse)");
     const preventTouchZoom = (event: Event) => {
-      if (touchPointer.matches) event.preventDefault();
+      if (touchPointer.matches && event.cancelable) event.preventDefault();
     };
+    const preventPinch = (event: TouchEvent) => {
+      if (event.touches.length > 1) preventTouchZoom(event);
+    };
+    const preventWheelZoom = (event: WheelEvent) => {
+      if (event.ctrlKey) preventTouchZoom(event);
+    };
+    const nonPassive = { passive: false };
     // Safari can ignore the viewport restriction for pinch gestures.
-    document.addEventListener("gesturestart", preventTouchZoom, { passive: false });
-    document.addEventListener("gesturechange", preventTouchZoom, { passive: false });
+    document.addEventListener("gesturestart", preventTouchZoom, nonPassive);
+    document.addEventListener("gesturechange", preventTouchZoom, nonPassive);
+    document.addEventListener("touchstart", preventPinch, nonPassive);
+    document.addEventListener("touchmove", preventPinch, nonPassive);
+    document.addEventListener("wheel", preventWheelZoom, nonPassive);
     return () => {
       document.removeEventListener("gesturestart", preventTouchZoom);
       document.removeEventListener("gesturechange", preventTouchZoom);
+      document.removeEventListener("touchstart", preventPinch);
+      document.removeEventListener("touchmove", preventPinch);
+      document.removeEventListener("wheel", preventWheelZoom);
     };
   }, []);
   const [page, setPage] = useState(route),
