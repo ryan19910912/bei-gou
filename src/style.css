@@ -25,6 +25,14 @@
 * {
   box-sizing: border-box;
 }
+html,
+dialog {
+  scrollbar-width: none;
+}
+html::-webkit-scrollbar,
+dialog::-webkit-scrollbar {
+  display: none;
+}
 body {
   margin: 0;
   min-width: 320px;
