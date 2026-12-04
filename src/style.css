@@ -1014,6 +1014,19 @@ details[open] summary {
     right: 0.8rem;
   }
 }
+@media (pointer: coarse) {
+  html,
+  dialog,
+  textarea {
+    touch-action: manipulation;
+    touch-action: pan-x pan-y;
+  }
+  input,
+  select,
+  textarea {
+    font-size: max(16px, 1rem);
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

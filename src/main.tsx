@@ -101,6 +101,19 @@ class ErrorBoundary extends Component<
 }
 function App() {
   const data = useLiveQuery(() => db.snapshot());
+  useEffect(() => {
+    const touchPointer = matchMedia("(pointer: coarse)");
+    const preventTouchZoom = (event: Event) => {
+      if (touchPointer.matches) event.preventDefault();
+    };
+    // Safari can ignore the viewport restriction for pinch gestures.
+    document.addEventListener("gesturestart", preventTouchZoom, { passive: false });
+    document.addEventListener("gesturechange", preventTouchZoom, { passive: false });
+    return () => {
+      document.removeEventListener("gesturestart", preventTouchZoom);
+      document.removeEventListener("gesturechange", preventTouchZoom);
+    };
+  }, []);
   const [page, setPage] = useState(route),
     [month, setMonth] = useState(monthOf),
     [editor, setEditor] = useState<EditorMode>();
@@ -273,14 +286,14 @@ function App() {
             )}
             {(page.id === "home" || page.id === "ledger") && (
               <div className="page-actions">
-                <button onClick={() => setEditor({ kind: "quick" })}>
-                  <Zap size={17} /> 快速記帳
-                </button>
                 <button
                   className="primary"
                   onClick={() => setEditor({ kind: "new" })}
                 >
                   <Plus size={19} /> 新增交易
+                </button>
+                <button onClick={() => setEditor({ kind: "quick" })}>
+                  <Zap size={17} /> 快速記帳
                 </button>
               </div>
             )}
