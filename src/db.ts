@@ -4,6 +4,7 @@ import {
   alertSchema,
   categoriesSeed,
   categorySchema,
+  crystalCategory,
   dataSchema,
   entryInput,
   fallbackId,
@@ -42,8 +43,14 @@ export class LedgerDB extends Dexie {
       wishlist: "id,status",
       alertState: "month",
     });
+    this.version(2).upgrade(async (tx) => {
+      const categories = tx.table<Category, string>("categories");
+      const existing = await categories.toArray();
+      if (existing.some(({ id, name }) => id === crystalCategory.id || name === crystalCategory.name)) return;
+      await categories.add(crystalCategory);
+    });
     this.on("populate", async (tx) => {
-      await tx.table("categories").bulkAdd(categoriesSeed);
+      await tx.table("categories").bulkAdd([...categoriesSeed, crystalCategory]);
       await tx.table("settings").bulkAdd([
         { key: "onboarding", value: false },
         { key: "alerts", value: alertDefaults },

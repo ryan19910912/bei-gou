@@ -81,6 +81,14 @@ export const palette = [
   "#E59B86",
   "#929298",
 ];
+export const crystalCategory = {
+  id: "00000000-0000-4000-8000-000000000013",
+  name: "水晶周邊",
+  icon: "Gem",
+  color: "#B49BDE",
+  createdAt: stamp(),
+  updatedAt: stamp(),
+} satisfies Category;
 export const categoriesSeed = [
   "飲食外食",
   "服飾穿搭",

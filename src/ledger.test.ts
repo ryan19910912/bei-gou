@@ -1,4 +1,5 @@
 import "fake-indexeddb/auto";
+import Dexie from "dexie";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { LedgerDB, repository, validateData } from "./db";
 import {
@@ -36,6 +37,27 @@ beforeEach(async () => {
 });
 afterEach(async () => {
   await db.delete();
+});
+
+it.each([false, true])("升級舊帳本時加入水晶分類並保留既有資料（已有分類：%s）", async (hasCategory) => {
+  const name = "legacy-" + crypto.randomUUID();
+  const legacy = new Dexie(name);
+  legacy.version(1).stores({ categories: "id", transactions: "id" });
+  const existing = { id: crypto.randomUUID(), name: hasCategory ? "水晶周邊" : "自訂分類" };
+  const transaction = { id: crypto.randomUUID(), categoryId: existing.id };
+  await legacy.table("categories").add(existing);
+  await legacy.table("transactions").add(transaction);
+  legacy.close();
+
+  const upgraded = new LedgerDB(name);
+  try {
+    const categories = await upgraded.categories.toArray();
+    expect(categories).toContainEqual(existing);
+    expect(categories.filter((category) => category.name === "水晶周邊")).toHaveLength(1);
+    expect(await upgraded.transactions.get(transaction.id)).toEqual(transaction);
+  } finally {
+    await upgraded.delete();
+  }
 });
 
 describe("日期、預算與提醒", () => {
