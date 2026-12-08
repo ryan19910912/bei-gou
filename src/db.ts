@@ -64,7 +64,9 @@ export class LedgerDB extends Dexie {
       settings: await this.settings.toArray(),
       budgetDefaults: await this.budgetDefaults.toArray(),
       budgets: await this.budgets.toArray(),
-      categories: await this.categories.toArray(),
+      categories: (await this.categories.toArray()).sort(
+        (a, b) => Number(a.id === fallbackId) - Number(b.id === fallbackId),
+      ),
       transactions: await this.transactions.toArray(),
       wishlist: await this.wishlist.toArray(),
       alertState: await this.alertState.toArray(),

@@ -60,6 +60,23 @@ it.each([false, true])("升級舊帳本時加入水晶分類並保留既有資�
   }
 });
 
+it("將其他支出排在內建和自訂分類之後", async () => {
+  await db.categories.add({
+    id: "ffffffff-ffff-4fff-8fff-ffffffffffff",
+    name: "自訂分類",
+    icon: "Gem",
+    color: "#B49BDE",
+    createdAt: stamp(),
+    updatedAt: stamp(),
+  });
+  const { categories } = await db.snapshot();
+  expect(categories.slice(-3).map(({ name }) => name)).toEqual([
+    "水晶周邊",
+    "自訂分類",
+    "其他支出",
+  ]);
+});
+
 describe("日期、預算與提醒", () => {
   it("按台北午夜切月，閏年二月有 29 天", () => {
     expect(today(new Date("2024-02-29T15:59:59Z"))).toBe("2024-02-29");
